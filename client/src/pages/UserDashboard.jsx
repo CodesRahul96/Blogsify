@@ -142,6 +142,7 @@ function UserDashboard() {
     }
     if (t === "write") setActiveTab("write");
     else if (t === "stories") setActiveTab("stories");
+    else if (!t) setActiveTab("overview");
   }, [searchParams, token, user, setSearchParams]);
 
   const switchTab = (tab) => {

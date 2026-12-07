@@ -73,11 +73,19 @@ function InlineDelete({ onConfirm, title = "Delete" }) {
 }
 
 function AdminDashboard() {
+  const token = localStorage.getItem("token");
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useContext(AuthContext) || {};
+
+  const urlTab = searchParams.get("tab");
+  const initialTab = ["write", "posts", "users"].includes(urlTab) ? urlTab : "overview";
+
   const [posts, setPosts] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeTab, setActiveTab] = useState("overview"); // overview | posts | write | users
+  const [activeTab, setActiveTab] = useState(initialTab); // overview | posts | write | users
   const [editPost, setEditPost] = useState(null);
   const [loadingEditId, setLoadingEditId] = useState(null);
 
@@ -93,10 +101,16 @@ function AdminDashboard() {
   const [newPasswordInput, setNewPasswordInput] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
 
-  const token = localStorage.getItem("token");
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { user } = useContext(AuthContext) || {};
+  const switchTab = useCallback(
+    (tab) => {
+      setActiveTab(tab);
+      const p = new URLSearchParams(searchParams);
+      if (tab === "overview") p.delete("tab");
+      else p.set("tab", tab);
+      setSearchParams(p);
+    },
+    [searchParams, setSearchParams]
+  );
 
   useEffect(() => {
     const editId = searchParams.get("edit");
@@ -108,11 +122,22 @@ function AdminDashboard() {
           setActiveTab("write");
           const p = new URLSearchParams(searchParams);
           p.delete("edit");
+          p.set("tab", "write");
           setSearchParams(p, { replace: true });
         })
         .catch(() => {
           toast.error("Failed to load article for editing");
         });
+      return;
+    }
+
+    const t = searchParams.get("tab");
+    if (t === "write") {
+      setActiveTab("write");
+    } else if (t === "posts" || t === "users") {
+      setActiveTab(t);
+    } else if (!t) {
+      setActiveTab("overview");
     }
   }, [searchParams, token, user?.isAdmin, setSearchParams]);
 
@@ -221,7 +246,7 @@ function AdminDashboard() {
     try {
       const res = await axios.get(`${import.meta.env.VITE_BASE_URL}/api/posts/${post._id}`);
       setEditPost(res.data);
-      setActiveTab("write");
+      switchTab("write");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       toast.error("Failed to load full article for editing");
@@ -243,7 +268,7 @@ function AdminDashboard() {
         : [normalized, ...prev]
     );
     setEditPost(null);
-    setActiveTab("posts");
+    switchTab("posts");
   };
 
   const handleDelete = async (id) => {
@@ -324,7 +349,7 @@ function AdminDashboard() {
         onSave={handleSave}
         onCancel={() => {
           setEditPost(null);
-          setActiveTab("posts");
+          switchTab("posts");
         }}
       />
     );
@@ -339,7 +364,7 @@ function AdminDashboard() {
 
   const handleTabChange = (id) => {
     if (id === "write") setEditPost(null);
-    setActiveTab(id);
+    switchTab(id);
   };
 
   return (
@@ -365,7 +390,7 @@ function AdminDashboard() {
             type="button"
             onClick={() => {
               setEditPost(null);
-              setActiveTab("write");
+              switchTab("write");
             }}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 font-semibold text-xs transition-colors"
           >
@@ -427,7 +452,7 @@ function AdminDashboard() {
                   type="button"
                   onClick={() => {
                     setEditPost(null);
-                    setActiveTab("write");
+                    switchTab("write");
                   }}
                   className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors"
                 >
@@ -436,7 +461,7 @@ function AdminDashboard() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab("posts")}
+                  onClick={() => switchTab("posts")}
                   className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors"
                 >
                   <span>Manage All Dispatches</span>
@@ -444,7 +469,7 @@ function AdminDashboard() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab("users")}
+                  onClick={() => switchTab("users")}
                   className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors"
                 >
                   <span>Member Registry</span>
@@ -462,7 +487,7 @@ function AdminDashboard() {
               </h2>
               <button
                 type="button"
-                onClick={() => setActiveTab("posts")}
+                onClick={() => switchTab("posts")}
                 className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
               >
                 Manage all →
