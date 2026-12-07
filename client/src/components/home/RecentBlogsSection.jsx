@@ -94,12 +94,9 @@ const RecentBlogsSection = ({ sharedInitialPosts }) => {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-zinc-200 dark:border-zinc-800/80 gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-2 h-2 rounded-full bg-blue-500" />
-              <span className="text-[11px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
-                Editorial Shelf
-              </span>
-            </div>
+            <span className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1">
+              Editorial Shelf
+            </span>
             <h2 className="text-2xl sm:text-3xl font-bold font-serif text-zinc-950 dark:text-white">
               Latest Dispatches & Essays
             </h2>

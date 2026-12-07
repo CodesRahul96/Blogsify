@@ -77,22 +77,18 @@ function Navbar() {
   });
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800/80 transition-colors duration-200">
+    <header className="sticky top-0 z-50 bg-white dark:bg-[#09090b] border-b border-zinc-200 dark:border-zinc-800 transition-colors duration-200">
       {/* Top Editorial Ribbon (Desktop) */}
-      <div className="hidden lg:block border-b border-zinc-200 dark:border-zinc-800/50 py-2.5 px-6 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-950/60">
+      <div className="hidden lg:block border-b border-zinc-200 dark:border-zinc-800/70 py-2 px-6 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-950">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <span className="font-medium tracking-wide text-zinc-700 dark:text-zinc-300">
+          <div className="flex items-center gap-4">
+            <span className="font-medium text-zinc-700 dark:text-zinc-300">
               {currentDate}
             </span>
-            <span className="text-zinc-300 dark:text-zinc-700">|</span>
-            <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
-              <span className="inline-flex items-center justify-center w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider text-[10px]">
-                Edition
-              </span>
-              <span>Global Dispatch • Modern Publication</span>
-            </div>
+            <span className="text-zinc-300 dark:text-zinc-700">•</span>
+            <span className="text-zinc-500 dark:text-zinc-400">
+              Global Dispatch
+            </span>
           </div>
 
           <div className="flex items-center gap-6 text-xs font-medium text-zinc-600 dark:text-zinc-400">
@@ -134,11 +130,11 @@ function Navbar() {
               {isOpen ? <FiX size={20} /> : <FiMenu size={20} />}
             </button>
 
-            <Link to="/" className="flex items-center gap-2 sm:gap-3 group">
+            <Link to="/" className="flex items-center gap-2 sm:gap-3">
               <img
                 src={Logo}
                 alt="Blogsify"
-                className="h-6 sm:h-8 lg:h-9 object-contain filter contrast-125 dark:brightness-100 invert dark:invert-0 transition-transform group-hover:scale-[1.02]"
+                className="h-6 sm:h-8 lg:h-9 object-contain filter contrast-125 dark:brightness-100 invert dark:invert-0"
               />
               <span className="hidden md:inline-block pl-3 border-l border-zinc-300 dark:border-zinc-700/60 text-xs font-serif text-zinc-600 dark:text-zinc-400">
                 The Journal of Modern Ideas
@@ -146,7 +142,7 @@ function Navbar() {
             </Link>
           </div>
 
-          {/* Compact Right-Aligned Search Input (Desktop - Issue 14) */}
+          {/* Compact Right-Aligned Search Input (Desktop) */}
           <form
             onSubmit={handleSearchSubmit}
             className="hidden md:flex items-center relative w-48 lg:w-64 ml-auto mr-3"
@@ -160,7 +156,7 @@ function Navbar() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search stories, topics..."
-              className="w-full bg-zinc-100 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 rounded-full pl-8 pr-3.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-200 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-all shadow-2xs"
+              className="w-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-200 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors"
             />
           </form>
 
@@ -185,7 +181,7 @@ function Navbar() {
             {user && (
               <Link
                 to="/dashboard?tab=write"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full bg-blue-50 dark:bg-blue-600/15 border border-blue-200 dark:border-blue-500/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-600/25 text-xs font-semibold tracking-wide transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-xs font-semibold transition-colors"
               >
                 <FiEdit3 size={13} />
                 <span>Write</span>

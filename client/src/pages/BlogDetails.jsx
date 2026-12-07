@@ -348,7 +348,7 @@ function BlogDetails() {
             />
           </div>
         ) : blog.imageUrl ? (
-          <div className="mb-6 sm:mb-12 rounded-2xl sm:rounded-3xl overflow-hidden bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800/80 aspect-[16/9] shadow-sm">
+          <div className="mb-6 sm:mb-12 rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800/80 aspect-[16/9] shadow-xs">
             <img
               src={blog.imageUrl}
               alt={blog.title}
@@ -421,7 +421,7 @@ function BlogDetails() {
         )}
 
         {/* Author Bio Signature Box (Issue 4: Proper h2 heading level under h1 title) */}
-        <section aria-labelledby="author-heading" className="my-12 p-6 sm:p-8 rounded-3xl bg-zinc-100/70 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center sm:items-start gap-5">
+        <section aria-labelledby="author-heading" className="my-12 p-6 sm:p-8 rounded-xl bg-zinc-100/70 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center sm:items-start gap-5">
           <img
             src={`https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
               getAuthorName(blog.author)

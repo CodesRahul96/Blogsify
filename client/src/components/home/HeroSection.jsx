@@ -108,16 +108,13 @@ const HeroSection = ({ sharedInitialPosts }) => {
         {/* Editorial Front Page Header Ribbon */}
         <div className="flex items-center justify-between pb-4 mb-6 border-b border-zinc-200 dark:border-zinc-800/70 text-xs font-medium text-zinc-500 dark:text-zinc-400">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-rose-500" />
-            {/* Issue 5: Use clean sentence case instead of long all-caps text */}
             <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-xs">
               Cover story & trending
             </span>
           </div>
-          {/* Issue 12: Unified archive action styling matching standard secondary button */}
           <Link
             to="/blogs"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white transition-all shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white transition-colors"
           >
             <span>Browse archive</span>
             <FiArrowRight size={12} />

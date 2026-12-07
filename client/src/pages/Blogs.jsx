@@ -172,7 +172,7 @@ function Blogs() {
       <div className="mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         {/* Archive Title & Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 pt-4">
-          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest text-zinc-600 dark:text-zinc-400 bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 mb-3 inline-block">
+          <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest text-zinc-600 dark:text-zinc-400 bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 mb-3 inline-block">
             The Journal Archives
           </span>
           <h1 className="text-3xl sm:text-5xl font-bold font-serif text-zinc-950 dark:text-white mb-4 tracking-tight">
@@ -192,11 +192,11 @@ function Blogs() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search across all dispatches, topics, and authors..."
-              className="w-full pl-12 pr-28 py-3 rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-500 transition-colors shadow-sm"
+              className="w-full pl-12 pr-28 py-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors shadow-xs"
             />
             <button
               type="submit"
-              className="absolute right-2 top-2 bottom-2 px-4 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-semibold text-xs hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"
+              className="absolute right-2 top-2 bottom-2 px-4 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-semibold text-xs hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"
             >
               Search
             </button>
@@ -208,10 +208,10 @@ function Blogs() {
               <button
                 key={cat}
                 onClick={() => handleCategorySelect(cat)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   activeCategory === cat || (cat === "All" && !activeCategory)
-                    ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 shadow-sm"
-                    : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800/80 shadow-xs"
+                    ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950"
+                    : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800"
                 }`}
               >
                 {cat}
@@ -254,7 +254,7 @@ function Blogs() {
             <BlogCardSkeleton count={6} />
           </div>
         ) : blogs.length === 0 && !loading ? (
-          <div className="text-center py-24 rounded-3xl bg-white dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800/80 max-w-xl mx-auto shadow-sm">
+          <div className="text-center py-20 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 max-w-xl mx-auto shadow-xs">
             <h3 className="font-serif text-lg font-bold text-zinc-950 dark:text-white mb-2">
               No matching stories found
             </h3>
@@ -266,7 +266,7 @@ function Blogs() {
                 setSearch("");
                 handleCategorySelect("All");
               }}
-              className="px-5 py-2 rounded-full bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-semibold text-white transition-colors"
+              className="px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold text-white dark:text-zinc-950 transition-colors"
             >
               Reset Filters
             </button>

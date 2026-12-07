@@ -395,7 +395,7 @@ function Profile() {
 
                   {/* 2-Step Verification Card */}
                   <div className="pt-8 border-t border-zinc-200 dark:border-zinc-800">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <FiShield className="text-blue-600 dark:text-blue-400" />
