@@ -117,7 +117,7 @@ module.exports = app;
 
 const isServerless = Boolean(process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
-if (process.env.NODE_ENV !== "production" && !isServerless) {
+if (!isServerless) {
   const PORT = process.env.PORT || 5000;
 
   connectDB()
