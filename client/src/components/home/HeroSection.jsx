@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { FiTrendingUp, FiClock, FiCalendar, FiArrowRight } from "react-icons/fi";
+import { useState, useEffect, useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { FiTrendingUp, FiClock, FiCalendar, FiArrowRight, FiEdit2 } from "react-icons/fi";
 import PosterTemp from "../../assets/poster_temp.jpg";
 import { HeroSectionSkeleton } from "../ui/Skeleton";
 import { getCachedPosts, fetchPostsWithCache } from "../../utils/postsCache";
+import { AuthContext } from "../../context/AuthContext";
 
 const getAuthorName = (author, fallback = "Staff Writer") => {
   if (!author) return fallback;
@@ -11,9 +12,18 @@ const getAuthorName = (author, fallback = "Staff Writer") => {
   return author.username || fallback;
 };
 
+const canEditPost = (user, post) => {
+  if (!user || !post) return false;
+  if (user.isAdmin) return true;
+  const authorName = typeof post.author === "string" ? post.author : post.author?.username;
+  return Boolean(authorName && user.username && authorName === user.username);
+};
+
 const CACHE_KEY = "hero_lead_5";
 
 const HeroSection = ({ sharedInitialPosts }) => {
+  const { user } = useContext(AuthContext) || {};
+  const navigate = useNavigate();
   // Synchronously initialize from shared prop or cache for instant 0ms rendering
   const cachedData = getCachedPosts(CACHE_KEY);
   const cachedPosts = (sharedInitialPosts && sharedInitialPosts.length > 0)
@@ -138,6 +148,21 @@ const HeroSection = ({ sharedInitialPosts }) => {
                     {featuredPost.category || "Lead Editorial"}
                   </span>
                 </div>
+                {canEditPost(user, featuredPost) && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      navigate(`/dashboard?edit=${featuredPost._id}`);
+                    }}
+                    className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-white/95 dark:bg-zinc-900/95 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 shadow-xs transition-colors"
+                    title="Edit this story"
+                  >
+                    <FiEdit2 size={12} />
+                    <span>Edit</span>
+                  </button>
+                )}
               </div>
 
               <div className="space-y-3">
@@ -196,10 +221,27 @@ const HeroSection = ({ sharedInitialPosts }) => {
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 text-xs uppercase font-semibold text-zinc-500 mb-1.5">
-                        <span>{post.category || "General"}</span>
-                        <span>•</span>
-                        <span>{post.readTime || "3 min read"}</span>
+                      <div className="flex items-center justify-between gap-2 text-xs uppercase font-semibold text-zinc-500 mb-1.5">
+                        <div className="flex items-center gap-2">
+                          <span>{post.category || "General"}</span>
+                          <span>•</span>
+                          <span>{post.readTime || "3 min read"}</span>
+                        </div>
+                        {canEditPost(user, post) && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              navigate(`/dashboard?edit=${post._id}`);
+                            }}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold normal-case bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:text-zinc-950 dark:hover:text-white transition-colors"
+                            title="Edit story"
+                          >
+                            <FiEdit2 size={10} />
+                            <span>Edit</span>
+                          </button>
+                        )}
                       </div>
                       <h3 className="text-sm font-semibold font-serif text-zinc-800 dark:text-zinc-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug line-clamp-2">
                         {post.title}

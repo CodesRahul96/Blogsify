@@ -1,6 +1,8 @@
+import { useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FiCalendar, FiClock, FiEye, FiPlay } from "react-icons/fi";
+import { FiCalendar, FiClock, FiEye, FiPlay, FiEdit2 } from "react-icons/fi";
 import PosterTemp from "../../assets/poster_temp.jpg";
+import { AuthContext } from "../../context/AuthContext";
 
 const getAuthorName = (author) => {
   if (!author) return "Staff Writer";
@@ -8,9 +10,18 @@ const getAuthorName = (author) => {
   return author.username || "Staff Writer";
 };
 
+const canEditPost = (user, blog) => {
+  if (!user || !blog) return false;
+  if (user.isAdmin) return true;
+  const authorName = getAuthorName(blog.author);
+  return Boolean(user.username && authorName === user.username);
+};
+
 const BlogCard = ({ blog, variant = "vertical" }) => {
+  const { user } = useContext(AuthContext) || {};
   const navigate = useNavigate();
   const authorName = getAuthorName(blog.author);
+  const editable = canEditPost(user, blog);
   const isFreshPost =
     blog.createdAt &&
     Date.now() - new Date(blog.createdAt).getTime() < 24 * 60 * 60 * 1000;
@@ -76,6 +87,20 @@ const BlogCard = ({ blog, variant = "vertical" }) => {
               <span className="text-zinc-500 text-xs flex items-center gap-1">
                 <FiClock size={11} /> {estimateReadTime(blog.content)}
               </span>
+              {editable && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    navigate(`/dashboard?edit=${blog._id}`);
+                  }}
+                  className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:text-zinc-950 dark:hover:text-white transition-colors"
+                  title="Edit story"
+                >
+                  <FiEdit2 size={10} /> Edit
+                </button>
+              )}
             </div>
             <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 font-serif leading-snug line-clamp-2 transition-colors">
               {blog.title}
@@ -132,6 +157,21 @@ const BlogCard = ({ blog, variant = "vertical" }) => {
             </span>
           )}
         </div>
+        {editable && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              navigate(`/dashboard?edit=${blog._id}`);
+            }}
+            className="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-white/95 dark:bg-zinc-900/95 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 shadow-xs transition-colors"
+            title="Edit story"
+          >
+            <FiEdit2 size={11} />
+            <span>Edit</span>
+          </button>
+        )}
       </div>
 
       {/* Editorial Content */}

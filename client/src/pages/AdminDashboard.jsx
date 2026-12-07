@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState, useMemo, useCallback } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { DashboardSkeleton } from "../components/ui/Skeleton";
 import { AuthContext } from "../context/AuthContext";
 import PosterTemp from "../assets/poster_temp.jpg";
@@ -95,7 +95,26 @@ function AdminDashboard() {
 
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useContext(AuthContext) || {};
+
+  useEffect(() => {
+    const editId = searchParams.get("edit");
+    if (editId && token && user?.isAdmin) {
+      axios
+        .get(`${import.meta.env.VITE_BASE_URL}/api/posts/${editId}`)
+        .then((res) => {
+          setEditPost(res.data);
+          setActiveTab("write");
+          const p = new URLSearchParams(searchParams);
+          p.delete("edit");
+          setSearchParams(p, { replace: true });
+        })
+        .catch(() => {
+          toast.error("Failed to load article for editing");
+        });
+    }
+  }, [searchParams, token, user?.isAdmin, setSearchParams]);
 
   const fetchPosts = useCallback(async () => {
     try {

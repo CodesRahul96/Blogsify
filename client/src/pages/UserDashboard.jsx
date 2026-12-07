@@ -113,9 +113,36 @@ function UserDashboard() {
 
   useEffect(() => {
     const t = searchParams.get("tab");
+    const editId = searchParams.get("edit");
+    if (editId && token && user) {
+      axios
+        .get(`${import.meta.env.VITE_BASE_URL}/api/posts/${editId}`)
+        .then((res) => {
+          const post = res.data;
+          const authorName =
+            typeof post.author === "string" ? post.author : post.author?.username;
+          if (user.isAdmin || authorName === user.username) {
+            setEditPost(post);
+            setActiveTab("write");
+            const p = new URLSearchParams(searchParams);
+            p.delete("edit");
+            p.set("tab", "write");
+            setSearchParams(p, { replace: true });
+          } else {
+            toast.error("You do not have permission to edit this story");
+            const p = new URLSearchParams(searchParams);
+            p.delete("edit");
+            setSearchParams(p, { replace: true });
+          }
+        })
+        .catch(() => {
+          toast.error("Failed to load story for editing");
+        });
+      return;
+    }
     if (t === "write") setActiveTab("write");
     else if (t === "stories") setActiveTab("stories");
-  }, [searchParams]);
+  }, [searchParams, token, user, setSearchParams]);
 
   const switchTab = (tab) => {
     setActiveTab(tab);
