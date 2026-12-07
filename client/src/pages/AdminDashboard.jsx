@@ -7,6 +7,7 @@ import PosterTemp from "../assets/poster_temp.jpg";
 import AdminDashboardStats from "../components/dashboard/AdminDashboardStats";
 import DashboardShell from "../components/dashboard/DashboardShell";
 import WriteScreen from "../components/dashboard/WriteScreen";
+import { invalidatePostsCache } from "../utils/postsCache";
 import {
   FiLayout,
   FiFileText,
@@ -232,6 +233,7 @@ function AdminDashboard() {
         headers: { Authorization: `Bearer ${token}` },
       });
       setPosts((prev) => prev.filter((post) => post._id !== id));
+      invalidatePostsCache();
       toast.success("Post deleted");
     } catch (err) {
       toast.error("Failed to delete post: " + (err.response?.data?.message || err.message));

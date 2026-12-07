@@ -28,6 +28,7 @@ function Blogs() {
   const [activeCategory, setActiveCategory] = useState(urlCategory);
   const [activeSort, setActiveSort] = useState(urlSort);
   const [page, setPage] = useState(1);
+  const [totalPosts, setTotalPosts] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -70,15 +71,31 @@ function Blogs() {
         if (activeSort && activeSort !== "latest") {
           url += `&sort=${encodeURIComponent(activeSort)}`;
         }
+        try {
+          const bust = sessionStorage.getItem("blogsify_cache_bust");
+          if (bust && Date.now() - Number(bust) < 120000) {
+            url += `&_cb=${bust}`;
+          }
+        } catch {
+          // Ignore
+        }
 
         const res = await axios.get(url);
         const newBlogs = res.data.posts || [];
         const totalPages = res.data.totalPages || 1;
+        const serverTotal = res.data.totalPosts ?? newBlogs.length;
         const moreAvailable = page < totalPages;
 
         if (isMounted) {
+          setTotalPosts(serverTotal);
           setBlogs((prev) => {
-            const updated = page === 1 ? newBlogs : [...prev, ...newBlogs];
+            let updated;
+            if (page === 1) {
+              updated = newBlogs;
+            } else {
+              const seen = new Set(prev.map((p) => p._id));
+              updated = [...prev, ...newBlogs.filter((p) => !seen.has(p._id))];
+            }
             blogsCache.current[cacheKey] = { posts: updated, hasMore: moreAvailable };
             return updated;
           });
@@ -143,7 +160,7 @@ function Blogs() {
           setPage((prev) => prev + 1);
         }
       },
-      { threshold: 1.0 }
+      { threshold: 0.1, rootMargin: "200px" }
     );
 
     const currentRef = lastBlogElementRef.current;
@@ -296,6 +313,24 @@ function Blogs() {
             {loading && page > 1 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
                 <BlogCardSkeleton count={3} />
+              </div>
+            )}
+
+            {/* Explicit Load More + Progress Counter */}
+            {hasMore && !loading && (
+              <div className="text-center mt-10 space-y-2">
+                {totalPosts > 0 && (
+                  <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                    Showing {blogs.length} of {totalPosts} stories
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => p + 1)}
+                  className="px-5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors"
+                >
+                  Load More Stories
+                </button>
               </div>
             )}
           </>

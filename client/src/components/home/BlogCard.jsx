@@ -11,6 +11,9 @@ const getAuthorName = (author) => {
 const BlogCard = ({ blog, variant = "vertical" }) => {
   const navigate = useNavigate();
   const authorName = getAuthorName(blog.author);
+  const isFreshPost =
+    blog.createdAt &&
+    Date.now() - new Date(blog.createdAt).getTime() < 24 * 60 * 60 * 1000;
   const formatDate = (dateString) => {
     if (!dateString) return "Recent";
     return new Date(dateString).toLocaleDateString("en-US", {
@@ -118,6 +121,11 @@ const BlogCard = ({ blog, variant = "vertical" }) => {
           <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${categoryColor}`}>
             {blog.category || "Dispatch"}
           </span>
+          {isFreshPost && (
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white">
+              New
+            </span>
+          )}
           {blog.videoUrl && (
             <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-zinc-900/90 text-white border border-zinc-700/60 flex items-center gap-1">
               <FiPlay size={10} className="fill-white" /> Watch

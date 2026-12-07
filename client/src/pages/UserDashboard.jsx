@@ -5,6 +5,7 @@ import { DashboardSkeleton } from "../components/ui/Skeleton";
 import { AuthContext } from "../context/AuthContext";
 import WriteScreen from "../components/dashboard/WriteScreen";
 import DashboardShell from "../components/dashboard/DashboardShell";
+import { invalidatePostsCache } from "../utils/postsCache";
 import PosterTemp from "../assets/poster_temp.jpg";
 import { toast } from "react-toastify";
 import {
@@ -216,6 +217,7 @@ function UserDashboard() {
         headers: { Authorization: `Bearer ${token}` },
       });
       setPosts((prev) => prev.filter((p) => p._id !== id));
+      invalidatePostsCache();
       toast.success("Story deleted");
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to delete");

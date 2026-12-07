@@ -6,7 +6,29 @@ const memoryCache = new Map();
 const inFlightRequests = new Map();
 
 const CACHE_PREFIX = "blogsify_cache_";
-const DEFAULT_MAX_AGE_MS = 3 * 60 * 1000; // 3 minutes fresh window
+const CACHE_BUST_KEY = "blogsify_cache_bust";
+const DEFAULT_MAX_AGE_MS = 60 * 1000; // 60 seconds fresh window (SWR handles background refresh)
+
+/**
+ * Invalidates all cached post feeds (called after creating, editing, or deleting a post)
+ * so newly published posts appear at the top immediately on next navigation.
+ */
+export function invalidatePostsCache() {
+  memoryCache.clear();
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (k && k.startsWith(CACHE_PREFIX)) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach((k) => sessionStorage.removeItem(k));
+    sessionStorage.setItem(CACHE_BUST_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 /**
  * Synchronously retrieves cached data from memory or sessionStorage.
@@ -105,7 +127,16 @@ export async function fetchPostsWithCache(url, cacheKey, onUpdate) {
   // Launch network request with deduplication
   const fetchPromise = (async () => {
     try {
-      const res = await axios.get(url);
+      let requestUrl = url;
+      try {
+        const bust = sessionStorage.getItem(CACHE_BUST_KEY);
+        if (bust && Date.now() - Number(bust) < 120000) {
+          requestUrl += (url.includes("?") ? "&" : "?") + `_cb=${bust}`;
+        }
+      } catch {
+        // Ignore
+      }
+      const res = await axios.get(requestUrl);
       const data = res.data;
       setCachedPosts(cacheKey, data);
       if (onUpdate && data) {

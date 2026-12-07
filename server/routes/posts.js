@@ -82,9 +82,9 @@ router.get("/", async (req, res) => {
       ];
     }
 
-    let sortOption = { createdAt: -1 };
+    let sortOption = { createdAt: -1, _id: -1 };
     if (sort === "trending" || sort === "popular") {
-      sortOption = { views: -1, createdAt: -1 };
+      sortOption = { views: -1, createdAt: -1, _id: -1 };
     }
 
     // Build lean query with projection
@@ -136,9 +136,11 @@ router.get("/", async (req, res) => {
       return po;
     });
 
-    // Cache public queries at edge for 120s with 300s stale-while-revalidate
+    // Cache public queries at CDN edge for 30s (fast updates for new posts) while browser revalidates
     if (!author && !search) {
-      res.setHeader("Cache-Control", "public, max-age=120, s-maxage=120, stale-while-revalidate=300");
+      res.setHeader("Cache-Control", "public, max-age=0, s-maxage=30, stale-while-revalidate=60");
+    } else {
+      res.setHeader("Cache-Control", "no-store");
     }
 
     res.json({

@@ -3,6 +3,7 @@ import axios from "axios";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import LabelPicker from "../ui/LabelPicker";
+import { invalidatePostsCache } from "../../utils/postsCache";
 import { toast } from "react-toastify";
 import {
   FiArrowLeft,
@@ -296,6 +297,7 @@ export default function WriteScreen({ editPost, onSave, onCancel, token }) {
         localStorage.removeItem(draftKey);
       }
 
+      invalidatePostsCache();
       toast.success(isEditing ? "Story updated successfully" : "Story published");
       onSave(res.data, isEditing);
     } catch (err) {
