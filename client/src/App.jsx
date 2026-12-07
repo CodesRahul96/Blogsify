@@ -15,20 +15,39 @@ import Home from "./pages/Home";
 import Blogs from "./pages/Blogs";
 import BlogDetails from "./pages/BlogDetails";
 
+// Retry dynamic imports once on chunk load mismatch after a fresh deploy
+const lazyWithRetry = (importer) =>
+  lazy(async () => {
+    const key = "blogsify_chunk_retried";
+    try {
+      const mod = await importer();
+      sessionStorage.removeItem(key);
+      return mod;
+    } catch (err) {
+      const hasRetried = sessionStorage.getItem(key);
+      if (!hasRetried) {
+        sessionStorage.setItem(key, "1");
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      throw err;
+    }
+  });
+
 // Lazy load secondary pages for code splitting
-const Login = lazy(() => import("./pages/Login"));
-const SignUp = lazy(() => import("./pages/SignUp"));
-const UserDashboard = lazy(() => import("./pages/UserDashboard"));
-const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
-const PageNotFound = lazy(() => import("./pages/PageNotFound"));
-const About = lazy(() => import("./pages/About"));
-const Contact = lazy(() => import("./pages/Contact"));
-const Sitemap = lazy(() => import("./pages/Sitemap"));
-const Support = lazy(() => import("./pages/Support"));
-const Profile = lazy(() => import("./pages/Profile"));
-const PrivacyPolicy = lazy(() => import("./pages/Privacy.jsx"));
-const TermsOfService = lazy(() => import("./pages/TermsOfService.jsx"));
-const WritingGuidelines = lazy(() => import("./pages/WritingGuidelines.jsx"));
+const Login = lazyWithRetry(() => import("./pages/Login"));
+const SignUp = lazyWithRetry(() => import("./pages/SignUp"));
+const UserDashboard = lazyWithRetry(() => import("./pages/UserDashboard"));
+const AdminDashboard = lazyWithRetry(() => import("./pages/AdminDashboard"));
+const PageNotFound = lazyWithRetry(() => import("./pages/PageNotFound"));
+const About = lazyWithRetry(() => import("./pages/About"));
+const Contact = lazyWithRetry(() => import("./pages/Contact"));
+const Sitemap = lazyWithRetry(() => import("./pages/Sitemap"));
+const Support = lazyWithRetry(() => import("./pages/Support"));
+const Profile = lazyWithRetry(() => import("./pages/Profile"));
+const PrivacyPolicy = lazyWithRetry(() => import("./pages/Privacy.jsx"));
+const TermsOfService = lazyWithRetry(() => import("./pages/TermsOfService.jsx"));
+const WritingGuidelines = lazyWithRetry(() => import("./pages/WritingGuidelines.jsx"));
 
 // Dashboard router component that determines which dashboard to show
 function DashboardRouter() {

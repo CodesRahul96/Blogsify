@@ -1,11 +1,25 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { GoogleLogin } from "@react-oauth/google";
 import axios from "axios";
 import { toast } from "react-toastify";
 
 export default function GoogleAuthButton({ onLoginSuccess, text = "signin_with" }) {
   const [loading, setLoading] = useState(false);
+  const [btnWidth, setBtnWidth] = useState(340);
+  const wrapperRef = useRef(null);
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+  useEffect(() => {
+    const updateWidth = () => {
+      if (wrapperRef.current) {
+        const w = Math.floor(wrapperRef.current.offsetWidth);
+        if (w > 0) setBtnWidth(Math.min(400, Math.max(240, w)));
+      }
+    };
+    updateWidth();
+    window.addEventListener("resize", updateWidth);
+    return () => window.removeEventListener("resize", updateWidth);
+  }, []);
 
   const handleCredentialResponse = async (credentialResponse) => {
     if (!credentialResponse?.credential) {
@@ -78,13 +92,13 @@ export default function GoogleAuthButton({ onLoginSuccess, text = "signin_with" 
   }
 
   return (
-    <div className="w-full flex justify-center google-btn-wrapper">
+    <div ref={wrapperRef} className="w-full flex justify-center google-btn-wrapper">
       <GoogleLogin
         onSuccess={handleCredentialResponse}
         onError={() => toast.error("Google sign-in was cancelled or failed.")}
         theme="outline"
         size="large"
-        width="100%"
+        width={btnWidth}
         text={text}
         shape="rectangular"
       />
