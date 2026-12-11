@@ -49,15 +49,26 @@ function Navbar() {
     setMenuOpen(false);
   }, [location.pathname, location.search]);
 
-  // Handle outside click for user dropdown
+  // Handle outside click & Escape key for dropdowns/drawers
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setMenuOpen(false);
       }
     };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+        setSearchOpen(false);
+        setMenuOpen(false);
+      }
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const handleSearchSubmit = (e) => {
@@ -126,6 +137,7 @@ function Navbar() {
               }}
               className="lg:hidden p-1.5 sm:p-2 rounded-lg text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-colors focus:outline-none"
               aria-label="Toggle menu"
+              aria-expanded={isOpen}
             >
               {isOpen ? <FiX size={20} /> : <FiMenu size={20} />}
             </button>
@@ -344,16 +356,16 @@ function Navbar() {
                 </AnimatePresence>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 sm:gap-2.5">
+              <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                 <Link
                   to="/login"
-                  className="px-2.5 sm:px-3 h-9 inline-flex items-center text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors"
+                  className="px-3 h-8 sm:h-9 inline-flex items-center justify-center rounded-lg bg-zinc-950 sm:bg-transparent dark:bg-white sm:dark:bg-transparent text-white sm:text-zinc-700 dark:text-zinc-950 sm:dark:text-zinc-300 hover:bg-zinc-800 sm:hover:bg-zinc-100 dark:hover:bg-zinc-200 sm:dark:hover:bg-zinc-800/70 sm:hover:text-zinc-950 sm:dark:hover:text-white text-xs font-semibold whitespace-nowrap transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="px-3.5 sm:px-4 h-9 inline-flex items-center rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-xs border border-zinc-900 dark:border-white"
+                  className="hidden sm:inline-flex px-3.5 h-9 items-center justify-center rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 whitespace-nowrap transition-colors"
                 >
                   Get Started
                 </Link>
@@ -492,25 +504,25 @@ function Navbar() {
                 </div>
               </div>
             ) : (
-              <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/70">
+              <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                 <p className="text-xs font-semibold text-zinc-900 dark:text-white mb-1">
                   Join The Community
                 </p>
-                <p className="text-[11px] text-zinc-500 mb-3">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-3">
                   Read unlimited dispatches and publish your perspective.
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <Link
                     to="/login"
                     onClick={() => setIsOpen(false)}
-                    className="text-center py-2.5 px-3 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-white dark:hover:bg-zinc-800 transition-colors"
+                    className="text-center py-2 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                   >
                     Sign In
                   </Link>
                   <Link
                     to="/register"
                     onClick={() => setIsOpen(false)}
-                    className="text-center py-2.5 px-3 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold shadow-xs hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"
+                    className="text-center py-2 px-3 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"
                   >
                     Get Started
                   </Link>
