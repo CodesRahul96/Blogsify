@@ -24,7 +24,7 @@ function Footer() {
   };
 
   return (
-    <footer className="relative pt-16 pb-10 bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800/80 transition-colors duration-200">
+    <footer className="relative pt-16 pb-10 overflow-x-clip bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800/80 transition-colors duration-200">
       <div className="relative mx-auto max-w-7xl px-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-16">
           <motion.div

@@ -95,7 +95,7 @@ const RecentBlogsSection = ({ sharedInitialPosts, sharedLoading }) => {
   }, [selectedCategory, isControlledAll, sharedInitialPosts, sharedLoading]);
 
   return (
-    <section className="py-16 bg-zinc-50 dark:bg-[#09090b] transition-colors">
+    <section className="py-16 bg-zinc-50 dark:bg-[#09090b] transition-colors overflow-x-clip">
       <div className="mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-zinc-200 dark:border-zinc-800/80 gap-4">
@@ -109,7 +109,7 @@ const RecentBlogsSection = ({ sharedInitialPosts, sharedLoading }) => {
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0 scrollbar-none">
+          <div className="flex items-center gap-1.5 overflow-x-auto max-w-full min-w-0 pb-2 md:pb-0 scrollbar-none">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}

@@ -17,6 +17,8 @@
 /* Base theme styles */
 html {
   color-scheme: light dark;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 html.dark {
@@ -34,7 +36,8 @@ body {
   background-color: #fafafa;
   color: #18181b;
   min-height: 100vh;
-  overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: clip;
   margin: 0;
   padding: 0;
   transition: background-color 0.25s ease, color 0.25s ease;

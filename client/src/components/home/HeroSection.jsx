@@ -120,7 +120,7 @@ const HeroSection = ({ sharedInitialPosts, sharedLoading }) => {
   }
 
   return (
-    <section className="pt-8 pb-12 border-b border-zinc-200 dark:border-zinc-800/60">
+    <section className="pt-8 pb-12 border-b border-zinc-200 dark:border-zinc-800/60 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Front Page Header Ribbon */}
         <div className="flex items-center justify-between pb-4 mb-6 border-b border-zinc-200 dark:border-zinc-800/70 text-xs font-medium text-zinc-500 dark:text-zinc-400">
@@ -141,7 +141,7 @@ const HeroSection = ({ sharedInitialPosts, sharedLoading }) => {
         {/* 2-Column Editorial Front Page Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Main Lead Feature (7 cols) */}
-          <div className="lg:col-span-7 group">
+          <div className="lg:col-span-7 min-w-0 group">
             <Link to={`/blog/${featuredPost._id}`} className="block">
               <div className="relative aspect-[16/10] sm:aspect-[16/9] rounded-xl overflow-hidden mb-5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 shadow-sm">
                 <img
@@ -209,7 +209,7 @@ const HeroSection = ({ sharedInitialPosts, sharedLoading }) => {
           </div>
 
           {/* Trending Stories Rail (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-zinc-200 dark:border-zinc-800/80 pt-6 lg:pt-0 lg:pl-10">
+          <div className="lg:col-span-5 min-w-0 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-zinc-200 dark:border-zinc-800/80 pt-6 lg:pt-0 lg:pl-10">
             <div>
               <div className="flex items-center gap-2 mb-6">
                 <FiTrendingUp className="text-amber-500 dark:text-amber-400" size={16} />

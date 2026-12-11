@@ -118,7 +118,7 @@ function Navbar() {
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-18 lg:h-20">
           {/* Left: Mobile Menu Toggle & Brand Logo */}
-          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0 shrink">
             <button
               onClick={() => {
                 setIsOpen(!isOpen);

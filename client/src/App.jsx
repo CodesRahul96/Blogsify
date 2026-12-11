@@ -88,7 +88,7 @@ function App() {
     <>
       <ScrollToTop />
       <Navbar />
-      <main className="animate-fade-in">
+      <main className="animate-fade-in overflow-x-clip">
         <Suspense fallback={<PageSuspenseSkeleton />}>
           <Routes>
             <Route exact path="/" element={<Home />} />

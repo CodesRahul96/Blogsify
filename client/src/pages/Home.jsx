@@ -46,7 +46,7 @@ function Home() {
   const recentPosts = allPosts.length > 5 ? allPosts.slice(5, 11) : allPosts.slice(0, 6);
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
+    <div className="min-h-screen overflow-x-clip bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
       <HeroSection sharedInitialPosts={heroPosts} sharedLoading={loading} />
       <RecentBlogsSection sharedInitialPosts={recentPosts} sharedLoading={loading} />
       <CTASection />

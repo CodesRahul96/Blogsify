@@ -359,7 +359,7 @@ function BlogDetails() {
         ) : null}
 
         {/* Editorial Body Prose */}
-        <article className="prose prose-zinc dark:prose-invert prose-lg max-w-none text-zinc-800 dark:text-zinc-300 leading-relaxed font-sans font-light drop-cap prose-headings:font-serif prose-headings:font-bold prose-headings:text-zinc-950 dark:prose-headings:text-white prose-p:my-5 prose-blockquote:border-l-2 prose-blockquote:border-blue-600 dark:prose-blockquote:border-blue-500 prose-blockquote:pl-5 prose-blockquote:font-serif prose-blockquote:italic prose-blockquote:text-zinc-700 dark:prose-blockquote:text-zinc-200 prose-code:text-blue-700 dark:prose-code:text-sky-300 prose-code:bg-zinc-100 dark:prose-code:bg-zinc-900 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-pre:bg-zinc-900 dark:prose-pre:bg-zinc-950 prose-pre:border prose-pre:border-zinc-800 prose-img:rounded-2xl pb-12 border-b border-zinc-200 dark:border-zinc-800/80">
+        <article className="prose prose-zinc dark:prose-invert prose-lg max-w-none min-w-0 break-words overflow-x-hidden text-zinc-800 dark:text-zinc-300 leading-relaxed font-sans font-light drop-cap prose-headings:font-serif prose-headings:font-bold prose-headings:text-zinc-950 dark:prose-headings:text-white prose-p:my-5 prose-blockquote:border-l-2 prose-blockquote:border-blue-600 dark:prose-blockquote:border-blue-500 prose-blockquote:pl-5 prose-blockquote:font-serif prose-blockquote:italic prose-blockquote:text-zinc-700 dark:prose-blockquote:text-zinc-200 prose-code:text-blue-700 dark:prose-code:text-sky-300 prose-code:bg-zinc-100 dark:prose-code:bg-zinc-900 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-pre:bg-zinc-900 dark:prose-pre:bg-zinc-950 prose-pre:border prose-pre:border-zinc-800 prose-pre:overflow-x-auto prose-img:rounded-xl pb-12 border-b border-zinc-200 dark:border-zinc-800/80">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
@@ -371,7 +371,7 @@ function BlogDetails() {
                     href={safeSrc}
                     target={safeSrc !== '#' ? "_blank" : undefined}
                     rel="noopener noreferrer"
-                    className="inline-flex items-baseline gap-1 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 underline underline-offset-4 decoration-blue-500/40 hover:decoration-blue-500 font-medium transition-colors break-words"
+                    className="inline text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 underline underline-offset-4 decoration-blue-500/40 hover:decoration-blue-500 font-medium transition-colors break-words [overflow-wrap:anywhere]"
                     {...props}
                   >
                     <span>{children}</span>
