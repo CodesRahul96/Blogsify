@@ -114,18 +114,19 @@ function App() {
       </main>
       <Footer />
 
-      {/* Single globally-configured ToastContainer — no per-call options needed */}
+      {/* Single globally-configured ToastContainer */}
       <ToastContainer
-        position="bottom-right"
+        position="top-right"
         theme={toastTheme}
-        autoClose={3000}
-        hideProgressBar={false}
+        autoClose={2600}
+        hideProgressBar
         newestOnTop
         closeOnClick
         pauseOnFocusLoss={false}
         draggable
         pauseOnHover
-        limit={4}
+        limit={3}
+        toastClassName="!rounded-xl !border !border-zinc-200 dark:!border-zinc-800 !shadow-lg !text-xs !font-medium !min-h-0 !py-2.5 !px-3.5"
       />
     </>
   );

@@ -187,3 +187,28 @@ html::view-transition {
   }
 }
 
+/* ==========================================================================
+   Toast Notifications (Top-aligned below Navbar, centered on mobile)
+   ========================================================================== */
+.Toastify__toast-container--top-right {
+  top: 4.5rem !important;
+  right: 1.25rem !important;
+  z-index: 9999 !important;
+}
+
+@media (max-width: 639px) {
+  .Toastify__toast-container--top-right {
+    top: 4rem !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: calc(100vw - 2rem) !important;
+    max-width: 380px !important;
+    padding: 0 !important;
+  }
+
+  .Toastify__toast {
+    margin-bottom: 0.5rem !important;
+  }
+}
+
