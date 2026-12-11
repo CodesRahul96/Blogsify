@@ -3,6 +3,9 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
+const mongoSanitize = require("express-mongo-sanitize");
+const hpp = require("hpp");
 const authRoutes = require("./routes/auth"); // auth routes
 const postRoutes = require("./routes/posts"); // posts routes
 
@@ -11,24 +14,75 @@ dotenv.config();
 
 const app = express();
 
-// Universal CORS setup for frontend clients and Vercel domains
-app.use(
-  cors({
-    origin: (origin, callback) => callback(null, true),
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
-  })
-);
-app.options("*", cors());
+// Trust first proxy (Render / Vercel / Cloudflare) so rate limiting uses real client IP
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
-app.use(express.json({ limit: "10mb" })); // Parse JSON bodies with safe limit
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+// Strict CORS allowlist for production & local development clients
+const ALLOWED_ORIGINS = new Set(
+  [
+    "https://blogsify.indevs.in",
+    "https://blogsify.vercel.app",
+    "http://localhost:5173",
+    "http://localhost:4173",
+    process.env.FRONTEND_URL,
+  ]
+    .filter(Boolean)
+    .map((u) => u.replace(/\/+$/, ""))
+);
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow non-browser / server-to-server / health-check requests (no Origin header)
+    if (!origin) return callback(null, true);
+    const normalized = origin.replace(/\/+$/, "");
+    if (ALLOWED_ORIGINS.has(normalized)) {
+      return callback(null, true);
+    }
+    return callback(new Error("CORS policy: Origin not allowed"), false);
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
+
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },
   })
 );
+app.use(express.json({ limit: "3mb" }));
+app.use(express.urlencoded({ extended: true, limit: "3mb" }));
+
+// Prevent NoSQL operator injection ($gt, $ne, etc.) and HTTP Parameter Pollution
+app.use(mongoSanitize());
+app.use(hpp());
+
+// Rate limiters
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 200, // 200 requests per minute per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many requests, please slow down and try again shortly." },
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 25, // 25 auth attempts per 15 minutes per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many authentication attempts. Please wait 15 minutes and try again." },
+});
+
+app.use("/api", apiLimiter);
+app.use("/api/auth/login", authLimiter);
+app.use("/api/auth/register", authLimiter);
+app.use("/api/auth/verify-2fa", authLimiter);
+app.use("/api/auth/google", authLimiter);
 
 // Root route (for service health check, does not block if DB is pending)
 app.get("/", (req, res) => {
@@ -87,8 +141,8 @@ app.use(async (req, res, next) => {
   } catch (err) {
     console.error("Database connection failure:", err.message);
     res.status(503).json({
-      message: "Database service unavailable. Please check MONGODB_URI in Vercel settings.",
-      error: err.message,
+      message: "Database service unavailable. Please try again shortly.",
+      ...(process.env.NODE_ENV !== "production" && { error: err.message }),
     });
   }
 });
@@ -104,10 +158,16 @@ app.use("/api/*", (req, res) => {
 
 // Centralized Global Error Handler Middleware
 app.use((err, req, res, next) => {
+  if (err?.message?.startsWith("CORS policy:")) {
+    return res.status(403).json({ message: "Forbidden: Origin not allowed" });
+  }
   console.error("Unhandled server error:", err);
   const status = err.status || err.statusCode || 500;
   res.status(status).json({
-    message: err.message || "An unexpected internal server error occurred",
+    message:
+      process.env.NODE_ENV === "production" && status >= 500
+        ? "An unexpected internal server error occurred"
+        : err.message || "An unexpected internal server error occurred",
     ...(process.env.NODE_ENV !== "production" && { stack: err.stack }),
   });
 });
