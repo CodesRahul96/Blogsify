@@ -55,9 +55,14 @@ const DEFAULT_LABELS = [
 
 // Get list of pre-added editorial labels and popular tags
 router.get("/labels", async (req, res) => {
+  if (labelsCache && Date.now() < labelsCache.expiresAt) {
+    return res.json({ labels: labelsCache.labels });
+  }
   try {
-    const dbTags = await Post.distinct("tags");
-    const dbCategories = await Post.distinct("category");
+    const [dbTags, dbCategories] = await Promise.all([
+      Post.distinct("tags"),
+      Post.distinct("category"),
+    ]);
     // Merge predefined labels with existing tags and categories
     const combinedSet = new Set([
       ...DEFAULT_LABELS,
@@ -67,6 +72,7 @@ router.get("/labels", async (req, res) => {
     const labels = Array.from(combinedSet)
       .filter((l) => typeof l === "string" && l.trim().length > 0)
       .sort((a, b) => a.localeCompare(b));
+    labelsCache = { labels, expiresAt: Date.now() + 5 * 60 * 1000 };
     res.json({ labels });
   } catch (err) {
     res.json({ labels: DEFAULT_LABELS });
