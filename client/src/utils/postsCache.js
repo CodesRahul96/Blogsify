@@ -17,13 +17,13 @@ export function invalidatePostsCache() {
   memoryCache.clear();
   try {
     const keysToRemove = [];
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const k = sessionStorage.key(i);
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
       if (k && k.startsWith(CACHE_PREFIX)) {
         keysToRemove.push(k);
       }
     }
-    keysToRemove.forEach((k) => sessionStorage.removeItem(k));
+    keysToRemove.forEach((k) => localStorage.removeItem(k));
     sessionStorage.setItem(CACHE_BUST_KEY, String(Date.now()));
   } catch {
     // Ignore storage errors
@@ -41,9 +41,9 @@ export function getCachedPosts(cacheKey) {
     return entry.data;
   }
 
-  // 2. Check sessionStorage for persistence across tab navigation
+  // 2. Check localStorage for persistence across tab navigation & restarts
   try {
-    const raw = sessionStorage.getItem(CACHE_PREFIX + cacheKey);
+    const raw = localStorage.getItem(CACHE_PREFIX + cacheKey);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.data) {
@@ -60,14 +60,14 @@ export function getCachedPosts(cacheKey) {
 }
 
 /**
- * Saves data to memory cache and sessionStorage.
+ * Saves data to memory cache and localStorage.
  */
 export function setCachedPosts(cacheKey, data) {
   const timestamp = Date.now();
   memoryCache.set(cacheKey, { data, timestamp });
 
   try {
-    sessionStorage.setItem(
+    localStorage.setItem(
       CACHE_PREFIX + cacheKey,
       JSON.stringify({ data, timestamp })
     );
@@ -86,7 +86,7 @@ export function isCacheFresh(cacheKey, maxAgeMs = DEFAULT_MAX_AGE_MS) {
   }
 
   try {
-    const raw = sessionStorage.getItem(CACHE_PREFIX + cacheKey);
+    const raw = localStorage.getItem(CACHE_PREFIX + cacheKey);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.timestamp) {

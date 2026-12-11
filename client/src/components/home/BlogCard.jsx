@@ -132,6 +132,7 @@ const BlogCard = ({ blog, variant = "vertical" }) => {
           src={blog.imageUrl || PosterTemp}
           alt={blog.title}
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover transition-opacity duration-300 group-hover:opacity-95"
           onError={(e) => (e.target.src = PosterTemp)}
         />

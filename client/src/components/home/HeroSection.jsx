@@ -21,29 +21,36 @@ const canEditPost = (user, post) => {
 
 const CACHE_KEY = "hero_lead_5";
 
-const HeroSection = ({ sharedInitialPosts }) => {
+const HeroSection = ({ sharedInitialPosts, sharedLoading }) => {
   const { user } = useContext(AuthContext) || {};
   const navigate = useNavigate();
+  const isControlled = sharedLoading !== undefined;
+
   // Synchronously initialize from shared prop or cache for instant 0ms rendering
-  const cachedData = getCachedPosts(CACHE_KEY);
-  const cachedPosts = (sharedInitialPosts && sharedInitialPosts.length > 0)
-    ? sharedInitialPosts
-    : (cachedData?.posts || []);
+  const cachedData = isControlled ? null : getCachedPosts(CACHE_KEY);
+  const cachedPosts =
+    sharedInitialPosts && sharedInitialPosts.length > 0
+      ? sharedInitialPosts
+      : cachedData?.posts || [];
 
   const [featuredPost, setFeaturedPost] = useState(cachedPosts[0] || null);
   const [trendingPosts, setTrendingPosts] = useState(cachedPosts.slice(1, 5));
-  const [loading, setLoading] = useState(cachedPosts.length === 0);
+  const [loading, setLoading] = useState(
+    isControlled ? sharedLoading : cachedPosts.length === 0
+  );
 
   useEffect(() => {
-    if (sharedInitialPosts && sharedInitialPosts.length > 0) {
-      setFeaturedPost(sharedInitialPosts[0]);
-      setTrendingPosts(sharedInitialPosts.slice(1, 5));
-      setLoading(false);
+    if (isControlled) {
+      if (sharedInitialPosts && sharedInitialPosts.length > 0) {
+        setFeaturedPost(sharedInitialPosts[0]);
+        setTrendingPosts(sharedInitialPosts.slice(1, 5));
+      }
+      setLoading(sharedLoading);
       return;
     }
 
     let isMounted = true;
-    const url = `${import.meta.env.VITE_BASE_URL}/api/posts?limit=5&mode=snippet`;
+    const url = `${import.meta.env.VITE_BASE_URL}/api/posts?limit=5&mode=snippet&noCount=true`;
 
     fetchPostsWithCache(url, CACHE_KEY, (freshData) => {
       if (!isMounted) return;
@@ -70,7 +77,7 @@ const HeroSection = ({ sharedInitialPosts }) => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [isControlled, sharedInitialPosts, sharedLoading]);
 
   const formatDate = (dateString) => {
     if (!dateString) return "Recent";
@@ -140,6 +147,8 @@ const HeroSection = ({ sharedInitialPosts }) => {
                 <img
                   src={featuredPost.imageUrl || PosterTemp}
                   alt={featuredPost.title}
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover transition-opacity duration-300 group-hover:opacity-95"
                   onError={(e) => (e.target.src = PosterTemp)}
                 />

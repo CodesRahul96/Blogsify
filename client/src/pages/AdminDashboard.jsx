@@ -182,7 +182,9 @@ function AdminDashboard() {
     Promise.all([fetchPosts(), fetchUsers()]).finally(() => setLoading(false));
 
     const interval = setInterval(() => {
-      Promise.all([fetchPosts(), fetchUsers()]);
+      if (!document.hidden) {
+        Promise.all([fetchPosts(), fetchUsers()]);
+      }
     }, 30000);
 
     return () => clearInterval(interval);

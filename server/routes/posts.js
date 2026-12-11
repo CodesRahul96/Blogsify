@@ -5,6 +5,35 @@ const Post = require("../models/Post");
 const router = express.Router();
 const { auth, isAdmin } = require("../middleware/auth"); // Middleware
 
+// Bounded in-memory TTL cache for persistent Node hosts (e.g. Render)
+const POSTS_CACHE = new Map();
+const POSTS_CACHE_TTL_MS = 60 * 1000; // 60s
+const MAX_CACHE_ENTRIES = 60;
+let labelsCache = null;
+
+function setPostsCache(key, value) {
+  if (POSTS_CACHE.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = POSTS_CACHE.keys().next().value;
+    if (oldestKey !== undefined) POSTS_CACHE.delete(oldestKey);
+  }
+  POSTS_CACHE.set(key, { data: value, expiresAt: Date.now() + POSTS_CACHE_TTL_MS });
+}
+
+function getPostsCache(key) {
+  const entry = POSTS_CACHE.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    POSTS_CACHE.delete(key);
+    return null;
+  }
+  return entry.data;
+}
+
+function invalidateServerPostsCache() {
+  POSTS_CACHE.clear();
+  labelsCache = null;
+}
+
 // Curated editorial labels for easy selection
 const DEFAULT_LABELS = [
   "Technology",
@@ -55,7 +84,23 @@ router.get("/", async (req, res) => {
   const search = req.query.search;
   const sort = req.query.sort; // "trending", "popular", or default "latest"
   const snippet = req.query.mode === "snippet";
+  const noCount = req.query.noCount === "true";
   const skip = (page - 1) * limit;
+
+  // Serve from bounded in-memory cache for public listing queries
+  const isCacheable = !author && !search;
+  const cacheKey = isCacheable
+    ? `${page}:${limit}:${String(category || "all").toLowerCase()}:${String(tag || "").toLowerCase()}:${sort || "latest"}:${snippet}:${noCount}`
+    : null;
+
+  if (cacheKey) {
+    const cached = getPostsCache(cacheKey);
+    if (cached) {
+      res.setHeader("Cache-Control", "public, max-age=0, s-maxage=30, stale-while-revalidate=60");
+      res.setHeader("X-Cache", "HIT");
+      return res.json(cached);
+    }
+  }
 
   try {
     // Helper: escape regex special characters from user input to prevent ReDoS
@@ -103,7 +148,7 @@ router.get("/", async (req, res) => {
 
     const [posts, totalPosts] = await Promise.all([
       findQuery,
-      Post.countDocuments(query),
+      noCount ? Promise.resolve(null) : Post.countDocuments(query),
     ]);
 
     // Normalize and optionally truncate
@@ -143,12 +188,19 @@ router.get("/", async (req, res) => {
       res.setHeader("Cache-Control", "no-store");
     }
 
-    res.json({
+    const responsePayload = {
       posts: normalized,
-      totalPages: Math.ceil(totalPosts / limit),
+      totalPages: totalPosts !== null ? Math.ceil(totalPosts / limit) : null,
       currentPage: page,
       totalPosts,
-    });
+    };
+
+    if (cacheKey) {
+      setPostsCache(cacheKey, responsePayload);
+      res.setHeader("X-Cache", "MISS");
+    }
+
+    res.json(responsePayload);
   } catch (err) {
     res.status(500).json({ message: "Server error fetching posts", error: err.message });
   }
@@ -228,7 +280,8 @@ router.post("/", auth, async (req, res) => {
       comments: [],
     });
     await post.save();
-    
+    invalidateServerPostsCache();
+
     const created = await Post.findById(post._id).populate({
       path: "comments.user",
       select: "username",
@@ -276,6 +329,7 @@ router.put("/:id", auth, async (req, res) => {
     }
 
     await post.save();
+    invalidateServerPostsCache();
     const updated = await Post.findById(post._id).populate({
       path: "comments.user",
       select: "username",
@@ -306,6 +360,7 @@ router.delete("/:id", auth, async (req, res) => {
     }
 
     await Post.findByIdAndDelete(req.params.id);
+    invalidateServerPostsCache();
     res.json({ message: "Post deleted successfully" });
   } catch (err) {
     res.status(500).json({ message: "Server error deleting post", error: err.message });
@@ -364,6 +419,7 @@ router.post("/:id/comment", auth, async (req, res) => {
     if (!post) return res.status(404).json({ message: "Post not found" });
     post.comments.push({ user: req.user.id, text });
     await post.save();
+    invalidateServerPostsCache();
     const updated = await Post.findById(post._id).populate({
       path: "comments.user",
       select: "username",
@@ -404,6 +460,7 @@ router.delete("/:id/comment/:commentId", auth, async (req, res) => {
       (c) => c._id.toString() !== req.params.commentId
     );
     await post.save();
+    invalidateServerPostsCache();
     const updated = await Post.findById(post._id).populate({
       path: "comments.user",
       select: "username",

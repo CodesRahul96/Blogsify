@@ -9,13 +9,13 @@ const HOME_UNIFIED_CACHE_KEY = "home_unified_posts_11";
 function Home() {
   document.title = "Blogsify — The Journal of Modern Ideas";
 
-  // Pre-load / hydrate cached posts immediately
   const cached = getCachedPosts(HOME_UNIFIED_CACHE_KEY);
   const [allPosts, setAllPosts] = useState(cached?.posts || []);
+  const [loading, setLoading] = useState(!(cached?.posts?.length > 0));
 
   useEffect(() => {
     let isMounted = true;
-    const url = `${import.meta.env.VITE_BASE_URL}/api/posts?limit=11&mode=snippet`;
+    const url = `${import.meta.env.VITE_BASE_URL}/api/posts?limit=11&mode=snippet&noCount=true`;
 
     fetchPostsWithCache(url, HOME_UNIFIED_CACHE_KEY, (freshData) => {
       if (!isMounted) return;
@@ -23,6 +23,7 @@ function Home() {
       if (posts.length > 0) {
         setAllPosts(posts);
       }
+      setLoading(false);
     })
       .then((data) => {
         if (!isMounted) return;
@@ -30,8 +31,11 @@ function Home() {
         if (posts.length > 0) {
           setAllPosts(posts);
         }
+        setLoading(false);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (isMounted) setLoading(false);
+      });
 
     return () => {
       isMounted = false;
@@ -43,8 +47,8 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
-      <HeroSection sharedInitialPosts={heroPosts.length > 0 ? heroPosts : null} />
-      <RecentBlogsSection sharedInitialPosts={recentPosts.length > 0 ? recentPosts : null} />
+      <HeroSection sharedInitialPosts={heroPosts} sharedLoading={loading} />
+      <RecentBlogsSection sharedInitialPosts={recentPosts} sharedLoading={loading} />
       <CTASection />
     </div>
   );

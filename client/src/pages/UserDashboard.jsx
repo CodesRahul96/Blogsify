@@ -182,7 +182,9 @@ function UserDashboard() {
     }
     setLoading(true);
     fetchPosts().finally(() => setLoading(false));
-    const t = setInterval(() => fetchPosts(false), 30000);
+    const t = setInterval(() => {
+      if (!document.hidden) fetchPosts(false);
+    }, 30000);
     return () => clearInterval(t);
   }, [user, navigate, fetchPosts, token]);
 

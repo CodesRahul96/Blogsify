@@ -12,8 +12,6 @@ import { AuthContext } from "./context/AuthContext";
 import { useTheme } from "./context/ThemeContext";
 
 import Home from "./pages/Home";
-import Blogs from "./pages/Blogs";
-import BlogDetails from "./pages/BlogDetails";
 
 // Retry dynamic imports once on chunk load mismatch after a fresh deploy
 const lazyWithRetry = (importer) =>
@@ -35,6 +33,8 @@ const lazyWithRetry = (importer) =>
   });
 
 // Lazy load secondary pages for code splitting
+const Blogs = lazyWithRetry(() => import("./pages/Blogs"));
+const BlogDetails = lazyWithRetry(() => import("./pages/BlogDetails"));
 const Login = lazyWithRetry(() => import("./pages/Login"));
 const SignUp = lazyWithRetry(() => import("./pages/SignUp"));
 const UserDashboard = lazyWithRetry(() => import("./pages/UserDashboard"));

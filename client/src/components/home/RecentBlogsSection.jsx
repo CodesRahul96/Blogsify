@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
 import BlogCard from "./BlogCard";
 import { BlogCardSkeleton } from "../ui/Skeleton";
 import { FiArrowRight } from "react-icons/fi";
@@ -18,23 +17,30 @@ const CATEGORIES = [
   "Culture",
 ];
 
-const RecentBlogsSection = ({ sharedInitialPosts }) => {
+const RecentBlogsSection = ({ sharedInitialPosts, sharedLoading }) => {
+  const isControlledAll = sharedLoading !== undefined;
   // Synchronously initialize from shared prop or cache for instant 0ms render
-  const initialCache = getCachedPosts("recent_blogs_All");
-  const initialPosts = (sharedInitialPosts && sharedInitialPosts.length > 0)
-    ? sharedInitialPosts
-    : (initialCache?.posts || []);
+  const initialCache = isControlledAll ? null : getCachedPosts("recent_blogs_All");
+  const initialPosts =
+    sharedInitialPosts && sharedInitialPosts.length > 0
+      ? sharedInitialPosts
+      : initialCache?.posts || [];
 
   const [blogs, setBlogs] = useState(initialPosts);
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [loading, setLoading] = useState(initialPosts.length === 0);
+  const [loading, setLoading] = useState(
+    isControlledAll ? sharedLoading : initialPosts.length === 0
+  );
   const [error, setError] = useState("");
 
   useEffect(() => {
-    // If selectedCategory is "All" and sharedInitialPosts was provided, populate immediately
-    if (selectedCategory === "All" && sharedInitialPosts && sharedInitialPosts.length > 0) {
-      setBlogs(sharedInitialPosts);
-      setLoading(false);
+    // When Home.jsx manages the initial "All" feed, reuse its unified response without firing a duplicate request
+    if (selectedCategory === "All" && isControlledAll) {
+      if (sharedInitialPosts && sharedInitialPosts.length > 0) {
+        setBlogs(sharedInitialPosts);
+      }
+      setLoading(sharedLoading);
+      setError("");
       return;
     }
 
@@ -56,7 +62,7 @@ const RecentBlogsSection = ({ sharedInitialPosts }) => {
         : "";
     const url = `${
       import.meta.env.VITE_BASE_URL
-    }/api/posts?page=1&limit=6&mode=snippet${categoryQuery}`;
+    }/api/posts?page=1&limit=6&mode=snippet&noCount=true${categoryQuery}`;
 
     fetchPostsWithCache(url, cacheKey, (freshData) => {
       if (!isMounted) return;
@@ -86,7 +92,7 @@ const RecentBlogsSection = ({ sharedInitialPosts }) => {
     return () => {
       isMounted = false;
     };
-  }, [selectedCategory]);
+  }, [selectedCategory, isControlledAll, sharedInitialPosts, sharedLoading]);
 
   return (
     <section className="py-16 bg-zinc-50 dark:bg-[#09090b] transition-colors">
